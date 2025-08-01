@@ -10,7 +10,6 @@ const FinanceManager = () => {
   const [newCategory, setNewCategory] = useState({ name: '', budget: 0 });
   const [newExpense, setNewExpense] = useState({ categoryId: '', description: '', amount: 0 });
 
-  // Initialize with savings category
   useEffect(() => {
     const savedData = localStorage.getItem('financeData');
     if (savedData) {
@@ -20,19 +19,17 @@ const FinanceManager = () => {
       setExpenses(data.expenses || []);
       setSavingsRate(data.savingsRate || 5);
     } else {
-      // Create default savings category
       const savingsCategory = {
         id: 'savings',
         name: 'Poupança',
         budget: 0,
         isSavings: true,
-        color: '#10B981'
+        color: '#10B981',
       };
       setCategories([savingsCategory]);
     }
   }, []);
 
-  // Save data to localStorage
   useEffect(() => {
     const data = { salary, categories, expenses, savingsRate };
     localStorage.setItem('financeData', JSON.stringify(data));
@@ -45,7 +42,7 @@ const FinanceManager = () => {
         name: newCategory.name,
         budget: parseFloat(newCategory.budget),
         isSavings: false,
-        color: `#${Math.floor(Math.random()*16777215).toString(16)}`
+        color: `#${Math.floor(Math.random() * 16777215).toString(16)}`,
       };
       setCategories([...categories, category]);
       setNewCategory({ name: '', budget: 0 });
@@ -53,9 +50,9 @@ const FinanceManager = () => {
   };
 
   const deleteCategory = (id) => {
-    if (id === 'savings') return; // Prevent deletion of savings
-    setCategories(categories.filter(cat => cat.id !== id));
-    setExpenses(expenses.filter(exp => exp.categoryId !== id));
+    if (id === 'savings') return;
+    setCategories(categories.filter((cat) => cat.id !== id));
+    setExpenses(expenses.filter((exp) => exp.categoryId !== id));
   };
 
   const addExpense = () => {
@@ -65,7 +62,7 @@ const FinanceManager = () => {
         categoryId: newExpense.categoryId,
         description: newExpense.description,
         amount: parseFloat(newExpense.amount),
-        date: new Date().toISOString().split('T')[0]
+        date: new Date().toISOString().split('T')[0],
       };
       setExpenses([...expenses, expense]);
       setNewExpense({ categoryId: '', description: '', amount: 0 });
@@ -73,17 +70,17 @@ const FinanceManager = () => {
   };
 
   const deleteExpense = (id) => {
-    setExpenses(expenses.filter(exp => exp.id !== id));
+    setExpenses(expenses.filter((exp) => exp.id !== id));
   };
 
   const updateCategoryBudget = (id, budget) => {
-    setCategories(categories.map(cat => 
-      cat.id === id ? { ...cat, budget: parseFloat(budget) } : cat
-    ));
+    setCategories(
+      categories.map((cat) => (cat.id === id ? { ...cat, budget: parseFloat(budget) } : cat))
+    );
   };
 
   const getCategoryExpenses = (categoryId) => {
-    return expenses.filter(exp => exp.categoryId === categoryId);
+    return expenses.filter((exp) => exp.categoryId === categoryId);
   };
 
   const getCategorySpent = (categoryId) => {
@@ -91,11 +88,11 @@ const FinanceManager = () => {
   };
 
   const getCategoryBalance = (categoryId) => {
-    const category = categories.find(cat => cat.id === categoryId);
+    const category = categories.find((cat) => cat.id === categoryId);
     if (!category) return 0;
-    
+
     if (category.isSavings) {
-      return category.budget; // Savings accumulate
+      return category.budget;
     }
     return category.budget - getCategorySpent(categoryId);
   };
@@ -106,7 +103,7 @@ const FinanceManager = () => {
 
   const getTotalSpent = () => {
     return expenses.reduce((sum, exp) => {
-      const category = categories.find(cat => cat.id === exp.categoryId);
+      const category = categories.find((cat) => cat.id === exp.categoryId);
       return category && !category.isSavings ? sum + exp.amount : sum;
     }, 0);
   };
@@ -116,7 +113,7 @@ const FinanceManager = () => {
   };
 
   const getSavingsCategory = () => {
-    return categories.find(cat => cat.isSavings) || categories.find(cat => cat.id === 'savings');
+    return categories.find((cat) => cat.isSavings) || categories.find((cat) => cat.id === 'savings');
   };
 
   const getMonthlySavingsEarnings = () => {
@@ -127,15 +124,15 @@ const FinanceManager = () => {
 
   const exportToCSV = () => {
     const headers = ['Categoria', 'Orçamento', 'Gasto', 'Saldo', 'Tipo'];
-    const rows = categories.map(cat => [
+    const rows = categories.map((cat) => [
       cat.name,
       cat.budget.toFixed(2),
       getCategorySpent(cat.id).toFixed(2),
       getCategoryBalance(cat.id).toFixed(2),
-      cat.isSavings ? 'Poupança' : 'Despesa'
+      cat.isSavings ? 'Poupança' : 'Despesa',
     ]);
-    
-    const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
+
+    const csvContent = [headers, ...rows].map((row) => row.join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -148,9 +145,7 @@ const FinanceManager = () => {
     <button
       onClick={() => setActiveTab(id)}
       className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-        activeTab === id 
-          ? 'bg-blue-600 text-white' 
-          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+        activeTab === id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
       }`}
     >
       <Icon size={18} />
@@ -162,7 +157,7 @@ const FinanceManager = () => {
     const percentage = max > 0 ? Math.min((current / max) * 100, 100) : 0;
     return (
       <div className="w-full bg-gray-200 rounded-full h-2">
-        <div 
+        <div
           className="h-2 rounded-full transition-all duration-300"
           style={{ width: `${percentage}%`, backgroundColor: color }}
         />
@@ -176,7 +171,7 @@ const FinanceManager = () => {
         {/* Header */}
         <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
           <h1 className="text-3xl font-bold text-gray-800 mb-4">Gerenciador de Finanças Pessoais</h1>
-          
+
           {/* Salary Input */}
           <div className="flex items-center gap-4 mb-4">
             <div className="flex items-center gap-2">
@@ -228,17 +223,14 @@ const FinanceManager = () => {
             <div className="bg-white rounded-xl shadow-sm p-6">
               <h2 className="text-xl font-bold text-gray-800 mb-4">Visão Geral das Categorias</h2>
               <div className="space-y-4">
-                {categories.map(category => {
+                {categories.map((category) => {
                   const spent = getCategorySpent(category.id);
                   const balance = getCategoryBalance(category.id);
                   return (
                     <div key={category.id} className="border border-gray-200 rounded-lg p-4">
                       <div className="flex justify-between items-center mb-2">
                         <div className="flex items-center gap-2">
-                          <div 
-                            className="w-4 h-4 rounded-full"
-                            style={{ backgroundColor: category.color }}
-                          />
+                          <div className="w-4 h-4 rounded-full" style={{ backgroundColor: category.color }} />
                           <span className="font-semibold">{category.name}</span>
                           {category.isSavings && <PiggyBank size={16} className="text-green-600" />}
                         </div>
@@ -250,11 +242,7 @@ const FinanceManager = () => {
                         </div>
                       </div>
                       {!category.isSavings && (
-                        <ProgressBar 
-                          current={spent} 
-                          max={category.budget} 
-                          color={category.color} 
-                        />
+                        <ProgressBar current={spent} max={category.budget} color={category.color} />
                       )}
                     </div>
                   );
@@ -268,7 +256,7 @@ const FinanceManager = () => {
         {activeTab === 'categories' && (
           <div className="bg-white rounded-xl shadow-sm p-6">
             <h2 className="text-xl font-bold text-gray-800 mb-4">Gerenciar Categorias</h2>
-            
+
             {/* Add Category */}
             <div className="border border-gray-200 rounded-lg p-4 mb-6">
               <h3 className="font-semibold mb-3">Adicionar Nova Categoria</h3>
@@ -277,14 +265,14 @@ const FinanceManager = () => {
                   type="text"
                   placeholder="Nome da categoria"
                   value={newCategory.name}
-                  onChange={(e) => setNewCategory({...newCategory, name: e.target.value})}
+                  onChange={(e) => setNewCategory({ ...newCategory, name: e.target.value })}
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
                 <input
                   type="number"
                   placeholder="Valor do orçamento"
                   value={newCategory.budget}
-                  onChange={(e) => setNewCategory({...newCategory, budget: e.target.value})}
+                  onChange={(e) => setNewCategory({ ...newCategory, budget: e.target.value })}
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
                 <button
@@ -299,14 +287,11 @@ const FinanceManager = () => {
 
             {/* Categories List */}
             <div className="space-y-3">
-              {categories.map(category => (
+              {categories.map((category) => (
                 <div key={category.id} className="border border-gray-200 rounded-lg p-4">
                   <div className="flex justify-between items-center">
                     <div className="flex items-center gap-3">
-                      <div 
-                        className="w-4 h-4 rounded-full"
-                        style={{ backgroundColor: category.color }}
-                      />
+                      <div className="w-4 h-4 rounded-full" style={{ backgroundColor: category.color }} />
                       <span className="font-semibold">{category.name}</span>
                       {category.isSavings && <PiggyBank size={16} className="text-green-600" />}
                     </div>
@@ -340,33 +325,37 @@ const FinanceManager = () => {
         {activeTab === 'expenses' && (
           <div className="bg-white rounded-xl shadow-sm p-6">
             <h2 className="text-xl font-bold text-gray-800 mb-4">Gerenciar Gastos</h2>
-            
+
             {/* Add Expense */}
             <div className="border border-gray-200 rounded-lg p-4 mb-6">
               <h3 className="font-semibold mb-3">Adicionar Novo Gasto</h3>
               <div className="flex flex-wrap gap-3">
                 <select
                   value={newExpense.categoryId}
-                  onChange={(e) => setNewExpense({...newExpense, categoryId: e.target.value})}
+                  onChange={(e) => setNewExpense({ ...newExpense, categoryId: e.target.value })}
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">Selecionar categoria</option>
-                  {categories.filter(cat => !cat.isSavings).map(cat => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
-                  ))}
+                  {categories
+                    .filter((cat) => !cat.isSavings)
+                    .map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
                 </select>
                 <input
                   type="text"
                   placeholder="Descrição"
                   value={newExpense.description}
-                  onChange={(e) => setNewExpense({...newExpense, description: e.target.value})}
+                  onChange={(e) => setNewExpense({ ...newExpense, description: e.target.value })}
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
                 <input
                   type="number"
                   placeholder="Valor"
                   value={newExpense.amount}
-                  onChange={(e) => setNewExpense({...newExpense, amount: e.target.value})}
+                  onChange={(e) => setNewExpense({ ...newExpense, amount: e.target.value })}
                   className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
                 <button
@@ -392,33 +381,37 @@ const FinanceManager = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {expenses.sort((a, b) => new Date(b.date) - new Date(a.date)).map(expense => {
-                    const category = categories.find(cat => cat.id === expense.categoryId);
-                    return (
-                      <tr key={expense.id} className="border-b border-gray-100">
-                        <td className="py-3 px-4">{expense.date}</td>
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-2">
-                            <div 
-                              className="w-3 h-3 rounded-full"
-                              style={{ backgroundColor: category?.color }}
-                            />
-                            {category?.name}
-                          </div>
-                        </td>
-                        <td className="py-3 px-4">{expense.description}</td>
-                        <td className="py-3 px-4 text-right font-semibold">R$ {expense.amount.toFixed(2)}</td>
-                        <td className="py-3 px-4 text-center">
-                          <button
-                            onClick={() => deleteExpense(expense.id)}
-                            className="text-red-600 hover:text-red-800"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {expenses
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))
+                    .map((expense) => {
+                      const category = categories.find((cat) => cat.id === expense.categoryId);
+                      return (
+                        <tr key={expense.id} className="border-b border-gray-100">
+                          <td className="py-3 px-4">{expense.date}</td>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-2">
+                              <div
+                                className="w-3 h-3 rounded-full"
+                                style={{ backgroundColor: category?.color }}
+                              />
+                              {category?.name}
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">{expense.description}</td>
+                          <td className="py-3 px-4 text-right font-semibold">
+                            R$ {expense.amount.toFixed(2)}
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <button
+                              onClick={() => deleteExpense(expense.id)}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                 </tbody>
               </table>
             </div>
@@ -429,22 +422,19 @@ const FinanceManager = () => {
         {activeTab === 'savings' && (
           <div className="bg-white rounded-xl shadow-sm p-6">
             <h2 className="text-xl font-bold text-gray-800 mb-4">Gerenciamento da Poupança</h2>
-            
-            {/* Interest Rate Setting */}
+
+            {/* Interest Rate Input */}
             <div className="border border-gray-200 rounded-lg p-4 mb-6">
-              <h3 className="font-semibold mb-3">Taxa de Juros Anual</h3>
-              <div className="flex items-center gap-3">
-                <input
-                  type="number"
-                  value={savingsRate}
-                  onChange={(e) => setSavingsRate(parseFloat(e.target.value) || 0)}
-                  className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  step="0.1"
-                  min="0"
-                  max="100"
-                />
-                <span className="text-gray-600">% ao ano</span>
-              </div>
+              <h3 className="font-semibold mb-3">Taxa de Juros Anual (%)</h3>
+              <input
+                type="number"
+                value={savingsRate}
+                onChange={(e) => setSavingsRate(parseFloat(e.target.value) || 0)}
+                className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                placeholder="Digite a taxa de juros anual"
+                min={0}
+                max={100}
+              />
             </div>
 
             {/* Savings Overview */}
@@ -459,7 +449,7 @@ const FinanceManager = () => {
                     R$ {getSavingsCategory().budget.toFixed(2)}
                   </div>
                 </div>
-                
+
                 <div className="bg-blue-50 p-6 rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
                     <TrendingUp className="text-blue-600" size={24} />
@@ -469,9 +459,36 @@ const FinanceManager = () => {
                     R$ {getMonthlySavingsEarnings().toFixed(2)}
                   </div>
                 </div>
-                
+
                 <div className="bg-purple-50 p-6 rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
                     <Calendar className="text-purple-600" size={24} />
                     <h3 className="font-semibold text-purple-800">Crescimento Anual</h3>
-                  
+                  </div>
+                  <div className="text-3xl font-bold text-purple-700">
+                    R$ {(getSavingsCategory().budget * (1 + savingsRate / 100)).toFixed(2)}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Reports Tab */}
+        {activeTab === 'reports' && (
+          <div className="bg-white rounded-xl shadow-sm p-6">
+            <h2 className="text-xl font-bold text-gray-800 mb-4">Relatórios</h2>
+            <button
+              onClick={exportToCSV}
+              className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700"
+            >
+              Exportar Relatório CSV
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default FinanceManager;
