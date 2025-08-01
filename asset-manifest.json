@@ -1,0 +1,13 @@
+{
+  "files": {
+    "main.css": "/finance-manager/static/css/main.9f088a99.css",
+    "main.js": "/finance-manager/static/js/main.b283705b.js",
+    "index.html": "/finance-manager/index.html",
+    "main.9f088a99.css.map": "/finance-manager/static/css/main.9f088a99.css.map",
+    "main.b283705b.js.map": "/finance-manager/static/js/main.b283705b.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.9f088a99.css",
+    "static/js/main.b283705b.js"
+  ]
+}
